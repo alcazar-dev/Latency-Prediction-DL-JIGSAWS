@@ -1,0 +1,23 @@
+# Core scientific stack
+numpy
+pandas
+scipy
+joblib
+
+# Machine learning / deep learning
+scikit-learn
+tensorflow>=2.10        # provides tensorflow.keras
+keras-tuner             # Bayesian hyperparameter search for the deep models
+scikit-optimize         # skopt: gp_minimize used to tune the Kalman/UKF filters
+
+# Classical estimators / time series
+filterpy                # Kalman / Unscented Kalman filters
+statsmodels             # AutoReg (AR baseline)
+
+# Plotting
+matplotlib
+seaborn
+
+# Video / image I/O
+opencv-python           # imported as cv2
+pillow                  # required to save 3D-trajectory GIF animations (script 03)
