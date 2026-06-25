@@ -1,11 +1,35 @@
+"""
+run_pipeline.py
+===============
+
+Master script that runs the whole research pipeline end to end.
+
+Steps
+-----
+1. (MANUAL)    Edit ``config.py`` to choose the tasks and skill levels to
+               process and to point ``TASK_PATHS`` at your JIGSAWS dataset.
+2. (AUTOMATIC) Run this script::
+
+       python run_pipeline.py
+
+   It executes the numbered stage scripts in order, timing each one and
+   stopping immediately if any stage fails.
+
+The interpretation/analysis scripts in ``../Results_Interpretation`` are *not*
+run here; execute them individually after the main pipeline has produced its
+outputs.
+"""
+
+import os
 import subprocess
 import sys
-import os
 import time
 
 SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
 
+
 def format_time(seconds):
+    """Format a duration in seconds as a compact ``HhMmSs`` string."""
     hours = int(seconds // 3600)
     minutes = int((seconds % 3600) // 60)
     seconds = int(seconds % 60)
@@ -17,73 +41,61 @@ def format_time(seconds):
         return f"{seconds}s"
 
 
-# -----------------------------------------------------------------
-# SCRIPT MAESTRO PARA EJECUTAR TODA LA TUBERÍA DE INVESTIGACIÓN
-# -----------------------------------------------------------------
-#
-# Pasos:
-# 1. (MANUAL) Edita 'config.py' para seleccionar las tareas
-#    y habilidades que quieres procesar.
-#
-# 2. (AUTOMÁTICO) Ejecuta este script: python run_pipeline.py
-#
-# -----------------------------------------------------------------
-
-# 1. Define el orden de ejecución
-scripts_a_ejecutar = [
+# 1. Execution order of the main pipeline stages.
+scripts_to_run = [
     'config.py',
-    '01_Preprocesamiento_JIGSAWS.py',
-    '02_Modelado_y_Baseline.py',
-    '03_Evaluacion_y_Resultados.py',
-    '04_Visualizacion_Video.py',
-    '05_Evaluacion_Especifica.py'
+    '01_preprocessing_jigsaws.py',
+    '02_modeling_and_baselines.py',
+    '03_evaluation_and_results.py',
+    '04_video_visualization.py',
+    '05_specific_evaluation.py'
 ]
 
-# 2. Encuentra el ejecutable de Python
+# 2. Use the same interpreter that launched this script.
 python_executable = sys.executable
 
-print(f"--- INICIANDO PIPELINE DE INVESTIGACIÓN ---")
-print(f"Usando el intérprete de Python: {python_executable}\n")
-print(f"Directorio de trabajo de los scripts: {SCRIPT_DIR}\n")
+print(f"--- STARTING RESEARCH PIPELINE ---")
+print(f"Using Python interpreter: {python_executable}\n")
+print(f"Scripts working directory: {SCRIPT_DIR}\n")
 
 pipeline_start_time = time.time()
-total_scripts = len(scripts_a_ejecutar)
+total_scripts = len(scripts_to_run)
 
-# 3. Itera y ejecuta cada script
-for script in scripts_a_ejecutar:
+# 3. Run each stage in turn.
+for script in scripts_to_run:
 
     script_path = os.path.join(SCRIPT_DIR, script)
-    
+
     if not os.path.exists(script_path):
-        print(f"ADVERTENCIA: No se encontró el script '{script}' en {SCRIPT_DIR}. Saltando.")
+        print(f"WARNING: script '{script}' not found in {SCRIPT_DIR}. Skipping.")
         continue
-        
-    print(f"\n[PASO]: Ejecutando {script}...")
+
+    print(f"\n[STEP]: Running {script}...")
     print("-" * (len(script) + 18))
-    
+
     script_start_time = time.time()
 
     try:
         subprocess.run(
-            [python_executable, script_path], 
-            check=True, 
+            [python_executable, script_path],
+            check=True,
             cwd=SCRIPT_DIR
         )
-        print(f"[ÉXITO]: {script} completado.")
-        
+        print(f"[SUCCESS]: {script} completed.")
+
     except subprocess.CalledProcessError as e:
-        print(f"\n[ERROR]: ¡Falló la ejecución de {script}!")
-        print(f"El pipeline se ha detenido.")
+        print(f"\n[ERROR]: Execution of {script} failed!")
+        print(f"The pipeline has stopped.")
         print(f"Error: {e}")
         break
     except KeyboardInterrupt:
-        print("\n[DETENIDO]: Pipeline interrumpido por el usuario.")
+        print("\n[STOPPED]: Pipeline interrupted by the user.")
         break
 
 pipeline_end_time = time.time()
 pipeline_duration = pipeline_end_time - pipeline_start_time
-print("\n" + "="*50)
-print(f"TIEMPO TOTAL DEL PIPELINE: {format_time(pipeline_duration)}")
-print("="*50)
+print("\n" + "=" * 50)
+print(f"TOTAL PIPELINE TIME: {format_time(pipeline_duration)}")
+print("=" * 50)
 
-print("\n--- PIPELINE DE INVESTIGACIÓN FINALIZADO ---")
+print("\n--- RESEARCH PIPELINE FINISHED ---")
