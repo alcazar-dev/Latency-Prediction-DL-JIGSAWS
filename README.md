@@ -9,8 +9,6 @@ This repository accompanies the paper *"Latency Compensation in Robotic
 Telesurgery through Human Intention Prediction: A Bio-Fidelity Analysis"*
 (L. F. Alcázar, N. Nieto, L. A. Muñoz — Tecnológico de Monterrey).
 
-> **Paper:** https://drive.google.com/file/d/14VG_5PVauhkaWk272vqiYq70RXibZoYP/view
-
 ---
 
 ## Overview
